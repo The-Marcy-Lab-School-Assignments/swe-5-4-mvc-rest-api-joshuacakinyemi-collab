@@ -4,6 +4,9 @@ const path = require('path');
 const app = express();
 const pathToFrontend = path.join(__dirname, '../frontend');
 
+
+const taskControllers = require('./controllers/todocontrollers');
+
 ////////////////////////
 // Middleware
 ////////////////////////
@@ -23,105 +26,26 @@ app.use(express.json());
 ////////////////////////
 
 
-// Increments and returns a unique id each time it is called.
-let id = 1;
-const getId = () => id++;
+// // Increments and returns a unique id each time it is called.
+// let id = 1;
+// const getId = () => id++;
 
-// Seed data — do not remove
-const todos = [
-  { id: getId(), task: 'Buy groceries', isDone: false },
-  { id: getId(), task: 'Walk the dog', isDone: true },
-  { id: getId(), task: 'Read a book', isDone: false },
-];
+// // Seed data — do not remove
+// const todos = [
+//   { id: getId(), task: 'Buy groceries', isDone: false },
+//   { id: getId(), task: 'Walk the dog', isDone: true },
+//   { id: getId(), task: 'Read a book', isDone: false },
+// ];
 
-////////////////////////
-// Endpoints
-////////////////////////
+// ////////////////////////
+// // Endpoints
+// ////////////////////////
 
-
-// TODO: GET /api/todos
-// Response: 200, array of all todos
-
-const AllToDo = (req, res) => {
-  res.status(200).json(todos);
-};
-
-// TODO: GET /api/todos/:id
-// Response: 200, single todo object
-// Error: 404 if no todo with that id
-
-const FindToDo = (req, res) => {
-  const todo = todos.find((t) => t.id === Number(req.params.id));
-  if (!todo) {
-    return res.status(404).json({ message: ` Task ${req.params.id} not found` });
-  }
-  res.status(200).json(todo);
-};
-
-// TODO: POST /api/todos
-// Request body: { task }
-// Response: 201, the newly created todo object
-// Error: 400 if task is missing from the request body
-
-const createTask = (req, res) => {
-  const { task } = req.body;
-  if (!task || !String(task).trim()) {
-    return res.status(404).json({ message: ` Task is required` });
-  }
-
-  const newTodo = { id: getId(), task: String(task).trim(), isDone: false };
-  todos.push(newTodo);
-  res.status(201).send(newTodo);
-};
-
-// TODO: PATCH /api/todos/:id
-// Request body: { isDone }
-// Response: 200, the updated todo object
-// Error: 404 if no todo with that id
-const addTask = (req, res) => {
-  const { isDone } = req.body;
-  if (isDone === undefined) {
-    return res.status(400).json({ message: 'isDone is required' });
-  }
-
-  const todo = todos.find((t) => t.id === Number(req.params.id));
-  if (!todo) {
-    return res.status(404).json({
-      message: `Task ${req.params.id} not found`
-    });
-  }
-  todo.isDone = isDone
-  res.status(200).json(todo);
-}
-
-// TODO: DELETE /api/todos/:id
-// Response: 204, no content
-// Error: 404 if no todo with that id
-
-const removeTask = (req, res) => {
-  const index = todos.findIndex((t) => t.id === Number(req.params.id));
-  if (index === -1) {
-    return res.status(404).json({ message: `Task ${req.params.id} not found` });
-  }
-
-  todos.splice(index, 1);
-  res.sendStatus(204);
-}
-// TODO: Catch-all handler — send a 404 JSON error for unmatched /api routes,
-// or serve index.html for all other routes (SPA fallback)
-
-app.use((req, res) => {
-  if (req.originalUrl.startsWith('/api')) {
-    return res.status(404).json({ message: 'API route not found' });
-  }
-  res.sendFile(path.join(pathToFrontend, 'index.html'));
-});
-
-app.get('/api/todos', AllToDo);
-app.get('/api/todos/:id', FindToDo);
-app.post('/api/todos', createTask);
-app.patch('/api/todos/:id', addTask);
-app.delete('/api/todos/:id', removeTask);
+app.get('/api/todos', taskControllers.taskslist);
+app.get('/api/todos/:id', taskControllers.getTaskById);
+app.post('/api/todos', taskControllers.createTask);
+app.patch('/api/todos/:id', taskControllers.updateTask);
+app.delete('/api/todos/:id', taskControllers.deleteTask);
 
 app.use((req, res) => {
   if (req.originalUrl.startsWith('/api')) {
