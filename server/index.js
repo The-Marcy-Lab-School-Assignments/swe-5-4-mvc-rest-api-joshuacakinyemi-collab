@@ -4,6 +4,9 @@ const path = require('path');
 const app = express();
 const pathToFrontend = path.join(__dirname, '../frontend');
 
+
+const taskControllers = require('./controllers/todocontrollers');
+
 ////////////////////////
 // Middleware
 ////////////////////////
@@ -23,50 +26,33 @@ app.use(express.json());
 ////////////////////////
 
 
-// Increments and returns a unique id each time it is called.
-let id = 1;
-const getId = () => id++;
+// // Increments and returns a unique id each time it is called.
+// let id = 1;
+// const getId = () => id++;
 
-// Seed data — do not remove
-const todos = [
-  { id: getId(), task: 'Buy groceries', isDone: false },
-  { id: getId(), task: 'Walk the dog', isDone: true },
-  { id: getId(), task: 'Read a book', isDone: false },
-];
+// // Seed data — do not remove
+// const todos = [
+//   { id: getId(), task: 'Buy groceries', isDone: false },
+//   { id: getId(), task: 'Walk the dog', isDone: true },
+//   { id: getId(), task: 'Read a book', isDone: false },
+// ];
 
-////////////////////////
-// Endpoints
-////////////////////////
+// ////////////////////////
+// // Endpoints
+// ////////////////////////
 
-// TODO: GET /api/todos
-// Response: 200, array of all todos
+app.get('/api/todos', taskControllers.taskslist);
+app.get('/api/todos/:id', taskControllers.getTaskById);
+app.post('/api/todos', taskControllers.createTask);
+app.patch('/api/todos/:id', taskControllers.updateTask);
+app.delete('/api/todos/:id', taskControllers.deleteTask);
 
-
-// TODO: GET /api/todos/:id
-// Response: 200, single todo object
-// Error: 404 if no todo with that id
-
-
-// TODO: POST /api/todos
-// Request body: { task }
-// Response: 201, the newly created todo object
-// Error: 400 if task is missing from the request body
-
-
-// TODO: PATCH /api/todos/:id
-// Request body: { isDone }
-// Response: 200, the updated todo object
-// Error: 404 if no todo with that id
-
-
-// TODO: DELETE /api/todos/:id
-// Response: 204, no content
-// Error: 404 if no todo with that id
-
-
-// TODO: Catch-all handler — send a 404 JSON error for unmatched /api routes,
-// or serve index.html for all other routes (SPA fallback)
-
+app.use((req, res) => {
+  if (req.originalUrl.startsWith('/api')) {
+    return res.status(404).json({ message: 'API route not found' });
+  }
+  res.sendFile(path.join(pathToFrontend, 'index.html'));
+});
 
 const port = 8080;
 app.listen(port, () => console.log(`Listening at http://localhost:${port}`));
