@@ -1,6 +1,10 @@
 export const renderTodos = (todos) => {
   const list = document.querySelector('#todos-list');
   list.innerHTML = '';
+  if (todos.length === 0) {
+    list.innerHTML = `<li class="empty-state">No todos yet</li>`;
+    return;
+  }
 
   todos.forEach((todo) => {
     const { id, task, isDone } = todo;
