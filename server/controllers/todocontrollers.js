@@ -9,7 +9,7 @@ response back to the client (or an error message).
 // Get All (Read)
 module.exports.taskslist = (req, res) => {
   const tasks = taskModel.list();
-  res.status(200).json({ tasks });
+  res.status(200).json(tasks);
 };
 
 // Get One (Read)
@@ -38,6 +38,7 @@ module.exports.createTask = (req, res) => {
 
 // Update
 module.exports.updateTask = (req, res) => {
+  const { id } = req.params;
   const { isDone } = req.body;
   if (isDone === undefined) {
     return res.status(400).json({ message: 'isDone is required' });
